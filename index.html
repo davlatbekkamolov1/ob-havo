@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ob-havo — Navoiy</title>
+  <style>
+    body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#0b1220;color:#e6eef8;font-family:Arial}
+    .card{background:rgba(255,255,255,0.05);padding:20px;border-radius:12px;width:320px;box-shadow:0 6px 18px rgba(0,0,0,0.4)}
+    .temp{font-size:48px;font-weight:700}
+    .small{color:#94a3b8;font-size:14px}
+    .forecast{display:flex;gap:8px;margin-top:16px;overflow:auto}
+    .day{min-width:70px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.03);text-align:center}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Navoiy shahri</h2>
+    <div id="weather">Yuklanmoqda...</div>
+    <div class="forecast" id="forecast"></div>
+  </div>
+
+<script>
+const API_KEY = 'YOUR_API_KEY';
+
+function emoji(i){
+  if(i.startsWith('01')) return '☀️';
+  if(i.startsWith('02')) return '⛅';
+  if(i.startsWith('03')||i.startsWith('04')) return '☁️';
+  if(i.startsWith('09')) return '🌧️';
+  if(i.startsWith('10')) return '🌦️';
+  if(i.startsWith('11')) return '⛈️';
+  if(i.startsWith('13')) return '❄️';
+  if(i.startsWith('50')) return '🌫️';
+  return '🌤️';
+}
+
+async function load(){
+  if(API_KEY==='731b26bc88a4d874723f5a5d67c2ecad')
+{document.getElementById('weather').innerHTML='API kalit qo`ying!';return;}
+
+  try{
+    const q='Navoiy';
+    const res=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${q}&appid=${API_KEY}&units=metric`);
+    const data=await res.json();
+    const one=await fetch(`https://api.openweathermap.org/data/2.5/onecall?lat=${data.coord.lat}&lon=${data.coord.lon}&exclude=minutely,alerts&units=metric&appid=${API_KEY}`);
+    const oneData=await one.json();
+
+    const w=document.getElementById('weather');
+    w.innerHTML=`<div class='temp'>${Math.round(oneData.current.temp)}°C</div>
+                 <div class='small'>${oneData.current.weather[0].description}</div>
+                 <div class='small'>Namlik: ${oneData.current.humidity}%</div>`;
+
+    const f=document.getElementById('forecast');
+    f.innerHTML='';
+    oneData.daily.slice(1,6).forEach(d=>{
+      const dt=new Date(d.dt*1000);
+      const dn=dt.toLocaleDateString('uz-UZ',{weekday:'short'});
+      const e=document.createElement('div');
+      e.className='day';
+      e.innerHTML=`<div>${dn}</div><div>${emoji(d.weather[0].icon)}</div><div class='small'>${Math.round(d.temp.max)}°/${Math.round(d.temp.min)}°</div>`;
+      f.appendChild(e);
+    });
+  }catch(err){document.getElementById('weather').innerHTML='Xatolik: '+err.message;}
+}
+
+load();
+</script>
+</body>
+</html>
